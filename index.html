@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G Fam + OG Citrus Command</title>
+  <style>
+    body {
+            margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #f8eaf1, #d9f1ec);
+      color: #302731;
+      padding: 24px;
+    }
+    body.og {
+      background: linear-gradient(135deg, #08110d, #14231b, #2a1e17);
+      color: #f2efe6;
+    }
+    .app {
+      max-width: 1200px;
+      margin: auto;
+    }
+    .top {
+            display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    h1 {
+      font-size: 42px;
+      margin: 0;
+    }
+    .tabs button, .card button {
+      border: 0;
+      border-radius: 16px;
+      padding: 12px 16px;
+      margin: 4px;
+      font-weight: bold;
+            cursor: pointer;
+      background: white;
+      color: #302731;
+    }
+    body.og button {
+      background: #d99b5a;
+      color: #07110d;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: rgba(255,255,255,.65);
+            border: 1px solid rgba(255,255,255,.8);
+      border-radius: 28px;
+      padding: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.12);
+    }
+    body.og .card {
+      background: rgba(255,255,255,.08);
+      border-color: rgba(255,255,255,.15);
+    }
+    .big {
+      font-size: 34px;
+      font-weight: 900;
+    }
+    input, select {
+      width: 100%;
+            padding: 12px;
+      margin: 6px 0;
+      border-radius: 12px;
+      border: 1px solid #ccc;
+    }
+    .item {
+      border-bottom: 1px solid rgba(0,0,0,.12);
+      padding: 10px 0;
+    }
+    body.og .item {
+      border-bottom: 1px solid rgba(255,255,255,.15);
+    }
+    .pill {
+      display: inline-block;
+      padding: 5px 9px;
+            border-radius: 999px;
+      background: #fff0d8;
+      color: #8a5a1f;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .paid {
+      background: #d9f1e8;
+      color: #2d6957;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+        <div class="top">
+      <div>
+        <h1 id="title">The G Fam Command Center</h1>
+        <p id="subtitle">Family • Bills • Appointments • Peace Plan</p>
+      </div>
+      <div class="tabs">
+        <button onclick="setMode('family')">Family</button>
+        <button onclick="setMode('og')">OG Citrus</button>
+      </div>
+    </div>
+
+    <div id="content"></div>
+  </div>
+
+  <script>
+        let mode = localStorage.getItem("mode") || "family";
+
+    let data = JSON.parse(localStorage.getItem("commandData")) || {
+      invoices: [
+        { customer: "Los Cuates", amount: 14040, status: "Unpaid" },
+        { customer: "GUZGO", amount: 11700, status: "Unpaid" }
+      ],
+      loads: [
+        { customer: "Los Cuates", product: "Star Ruby Grapefruit", stage: "Docs" }
+      ],
+      family: [
+        { task: "Family priority", status: "Open" },
+        { task: "Bills check", status: "Open" }
+      ]
+    };
+        function save() {
+      localStorage.setItem("commandData", JSON.stringify(data));
+      render();
+    }
+
+    function money(n) {
+      return "$" + Number(n || 0).toLocaleString();
+    }
+
+    function setMode(newMode) {
+      mode = newMode;
+      localStorage.setItem("mode", mode);
+      render();
+    }
+        function addInvoice() {
+      const customer = document.getElementById("invCustomer").value;
+      const amount = document.getElementById("invAmount").value;
+      const status = document.getElementById("invStatus").value;
+
+      if (!customer) return alert("Add customer name");
+
+      data.invoices.push({ customer, amount, status });
+      save();
+    }
+
+    function addLoad() {
+      const customer = document.getElementById("loadCustomer").value;
+      const product = document.getElementById("loadProduct").value;
+            const stage = document.getElementById("loadStage").value;
+
+      if (!customer) return alert("Add customer name");
+
+      data.loads.push({ customer, product, stage });
+      save();
+    }
+
+    function addFamilyTask() {
+      const task = document.getElementById("familyTask").value;
+      if (!task) return alert("Add a task");
+
+      data.family.push({ task, status: "Open" });
+      save();
+    }
+        function render() {
+      document.body.className = mode === "og" ? "og" : "";
+
+      if (mode === "og") {
+        document.getElementById("title").innerText = "OG Citrus Business Command";
+        document.getElementById("subtitle").innerText = "Loads • Invoices • BOLs • Customers • Money";
+
+        const unpaid = data.invoices
+          .filter(i => i.status !== "Paid")
+          .reduce((sum, i) => sum + Number(i.amount || 0), 0);
+
+        const paid = data.invoices
+          .filter(i => i.status === "Paid")
+          .reduce((sum, i) => sum + Number(i.amount || 0), 0);
+                document.getElementById("content").innerHTML = `
+          <div class="grid">
+            <div class="card">
+              <h2>Unpaid Invoices</h2>
+              <div class="big">${money(unpaid)}</div>
+            </div>
+
+            <div class="card">
+              <h2>Paid Invoices</h2>
+              <div class="big">${money(paid)}</div>
+            </div>
+
+            <div class="card">
+              <h2>Active Loads</h2>
+                            <div class="big">${data.loads.length}</div>
+            </div>
+          </div>
+
+          <br>
+
+          <div class="grid">
+            <div class="card">
+              <h2>Add Invoice</h2>
+              <input id="invCustomer" placeholder="Customer name">
+              <input id="invAmount" type="number" placeholder="Amount">
+              <select id="invStatus">
+                <option>Unpaid</option>
+                <option>Paid</option>
+                <option>Overdue</option>
+                              </select>
+              <button onclick="addInvoice()">Save Invoice</button>
+            </div>
+
+            <div class="card">
+              <h2>Add Load</h2>
+              <input id="loadCustomer" placeholder="Customer name">
+              <input id="loadProduct" placeholder="Product">
+              <select id="loadStage">
+                <option>Lead</option>
+                <option>Quoted</option>
+                <option>Booked</option>
+                <option>Docs</option>
+                <option>Paid</option>
+              </select>
+                            <button onclick="addLoad()">Save Load</button>
+            </div>
+          </div>
+
+          <br>
+
+          <div class="card">
+            <h2>Invoices</h2>
+            ${data.invoices.map(i => `
+              <div class="item">
+                <b>${i.customer}</b> — ${money(i.amount)}
+                <span class="pill ${i.status === "Paid" ? "paid" : ""}">${i.status}</span>
+              </div>
+            `).join("")}
+          </div>
+                    <br>
+
+          <div class="card">
+            <h2>Loads</h2>
+            ${data.loads.map(l => `
+              <div class="item">
+                <b>${l.customer}</b> — ${l.product || ""} 
+                <span class="pill">${l.stage}</span>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      } else {
+        document.getElementById("title").innerText = "The G Fam Command Center";
+                document.getElementById("subtitle").innerText = "Family • Bills • Appointments • Peace Plan";
+
+        document.getElementById("content").innerHTML = `
+          <div class="grid">
+            <div class="card">
+              <h2>Today’s Center</h2>
+              <div class="big">Peace<br>Plan<br>Home</div>
+            </div>
+
+            <div class="card">
+              <h2>Family Tasks</h2>
+              <div class="big">${data.family.length}</div>
+            </div>
+
+            <div class="card">
+                          <h2>Add Family Task</h2>
+              <input id="familyTask" placeholder="Task, appointment, bill, reminder">
+              <button onclick="addFamilyTask()">Save Task</button>
+            </div>
+          </div>
+
+          <br>
+
+          <div class="card">
+            <h2>Family List</h2>
+            ${data.family.map(f => `
+              <div class="item">
+                <b>${f.task}</b>
+                <span class="pill">${f.status}</span>
+              </div>
+                          `).join("")}
+          </div>
+        `;
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
+            
